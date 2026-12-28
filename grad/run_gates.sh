@@ -141,6 +141,8 @@ build grad/test-rfd4trunk-f64 -O2 -DGRAD_F64 grad/test_rfd4trunk.cu
 build grad/test-rfd4ae -O1 grad/test_rfd4ae.cu
 build grad/test-rfd4ae-f64 -O2 -DGRAD_F64 grad/test_rfd4ae.cu
 built
+# the training binaries' own command line: a malformed number is refused before a bundle or an example is read
+run python3 grad/test_train_flags.py
 # AF2 against af3-any-model's jax.vjp: the float64 build on every dump (both sides float64 - no ReLU input can sit
 # within rounding of its kink on one side only), with the reference-free check beside it; the float32 build on the
 # single blocks. (The three-block stack in float32 holds ~2.7M ReLU inputs, and a tie among them is a coin toss on

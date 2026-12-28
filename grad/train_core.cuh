@@ -74,6 +74,7 @@
 #include "rf3loss.h"
 #include "of3train.cuh"
 #include "boltz2source.cuh"
+#include "cli.h"
 
 namespace g = grad;
 
@@ -1036,23 +1037,23 @@ template <class Recipe> int trainMain(int argc, char** argv) {
     if (auto v = opt("--bundle=")) bundle = v;
     else if (auto v = opt("--family=")) family = v;
     else if (auto v = opt("--examples=")) examplesPath = v;
-    else if (auto v = opt("--steps=")) steps = atoi(v);
-    else if (auto v = opt("--samples=")) { samples = atoi(v); samplesSet = true; }
-    else if (auto v = opt("--sample-batch=")) sampleBatch = !strcmp(v, "auto") ? 0 : std::max(1, atoi(v));
+    else if (auto v = opt("--steps=")) steps = g::cli::count(argv[i], v);
+    else if (auto v = opt("--samples=")) { samples = g::cli::count(argv[i], v); samplesSet = true; }
+    else if (auto v = opt("--sample-batch=")) sampleBatch = !strcmp(v, "auto") ? 0 : std::max(1, g::cli::count(argv[i], v));
     else if (auto v = opt("--diffusion-saves=")) diffSaves = !strcmp(v, "keep") ? 1 : !strcmp(v, "recompute") ? 2 : 0;
-    else if (auto v = opt("--max-recycles=")) maxRecycles = std::max(0, atoi(v));
-    else if (auto v = opt("--check-batch=")) checkBatch = atoi(v);
-    else if (auto v = opt("--batch=")) batch = std::max(1, atoi(v));
-    else if (auto v = opt("--crop=")) crop = atoi(v);
-    else if (auto v = opt("--seed=")) seed = (unsigned)atoi(v);
-    else if (auto v = opt("--lr=")) { lrMax = atof(v); lrSet = true; }
-    else if (auto v = opt("--warmup=")) warmup = atol(v);
+    else if (auto v = opt("--max-recycles=")) maxRecycles = g::cli::count(argv[i], v);   // (count refuses a negative)
+    else if (auto v = opt("--check-batch=")) checkBatch = g::cli::count(argv[i], v);
+    else if (auto v = opt("--batch=")) batch = std::max(1, g::cli::count(argv[i], v));
+    else if (auto v = opt("--crop=")) crop = g::cli::count(argv[i], v);
+    else if (auto v = opt("--seed=")) seed = g::cli::u32(argv[i], v);
+    else if (auto v = opt("--lr=")) { lrMax = g::cli::number(argv[i], v); lrSet = true; }
+    else if (auto v = opt("--warmup=")) warmup = g::cli::count(argv[i], v);
     else if (auto v = opt("--save=")) savePath = v;
-    else if (auto v = opt("--save-every=")) saveEvery = atoi(v);
+    else if (auto v = opt("--save-every=")) saveEvery = g::cli::count(argv[i], v);
     else if (auto v = opt("--resume=")) resumePath = v;
     else if (!strcmp(argv[i], "--smoke")) smoke = true;
     else if (!strcmp(argv[i], "--no-ckpt")) ckpt = false;
-    else if (auto v = opt("--max-kept-saves=")) maxKept = atoi(v);
+    else if (auto v = opt("--max-kept-saves=")) maxKept = g::cli::count(argv[i], v);
     else if (!strcmp(argv[i], "--no-dropout")) dropout = false;
     else if (!strcmp(argv[i], "--bf16")) { bf16Trunk = true; trunkSet = true; }
     else if (!strcmp(argv[i], "--bf16-confidence")) { bf16Confidence = true; confidenceSet = true; }
@@ -1061,26 +1062,26 @@ template <class Recipe> int trainMain(int argc, char** argv) {
     else if (!strcmp(argv[i], "--profile")) profileStep = true;   // the last step's kernels by GPU time (CUPTI, af3's profile.cuh)
     else if (!strcmp(argv[i], "--no-tc-bwd")) setTcBwd(false);   // bwdBf where bwdTc (the grid backward on tcgen05) would run
     else if (!strcmp(argv[i], "--offload-pairs")) offloadPairs = true;
-    else if (auto v = opt("--transition-chunk=")) transitionChunkM = atof(v);
-    else if (auto v = opt("--world=")) world = atoi(v);
-    else if (auto v = opt("--rank=")) rank = atoi(v);
+    else if (auto v = opt("--transition-chunk=")) transitionChunkM = g::cli::number(argv[i], v);
+    else if (auto v = opt("--world=")) world = g::cli::count(argv[i], v);
+    else if (auto v = opt("--rank=")) rank = g::cli::count(argv[i], v);
     else if (auto v = opt("--dp=")) dp = v;
     else if (auto v = opt("--rendezvous=")) rendezvous = v;
     else if (!strcmp(argv[i], "--same-draws")) sameDraws = true;
-    else if (auto v = opt("--check-ckpt=")) checkCkpt = atoi(v);
-    else if (auto v = opt("--check-step=")) checkStep = atoi(v);
-    else if (auto v = opt("--check-perm=")) checkPerm = atoi(v);
-    else if (auto v = opt("--check-bf16=")) checkBf16 = atoi(v);
-    else if (auto v = opt("--check-chunk=")) checkChunk = atoi(v);
-    else if (auto v = opt("--check-tc-bwd=")) checkTcBwd = atoi(v);
-    else if (auto v = opt("--check-conformers=")) checkConfs = atoi(v);
+    else if (auto v = opt("--check-ckpt=")) checkCkpt = g::cli::count(argv[i], v);
+    else if (auto v = opt("--check-step=")) checkStep = g::cli::count(argv[i], v);
+    else if (auto v = opt("--check-perm=")) checkPerm = g::cli::count(argv[i], v);
+    else if (auto v = opt("--check-bf16=")) checkBf16 = g::cli::count(argv[i], v);
+    else if (auto v = opt("--check-chunk=")) checkChunk = g::cli::count(argv[i], v);
+    else if (auto v = opt("--check-tc-bwd=")) checkTcBwd = g::cli::count(argv[i], v);
+    else if (auto v = opt("--check-conformers=")) checkConfs = g::cli::count(argv[i], v);
     else if (auto v = opt("--init=")) init = v;
     else if (auto v = opt("--source=")) sourceDir = v;
     else if (auto v = opt("--val=")) valPath = v;
-    else if (auto v = opt("--val-every=")) valEvery = atoi(v);
-    else if (auto v = opt("--val-samples=")) valSamples = atoi(v);
-    else if (auto v = opt("--val-steps=")) valSteps = atoi(v);
-    else if (auto v = opt("--val-crop=")) valCrop = atoi(v);
+    else if (auto v = opt("--val-every=")) valEvery = g::cli::count(argv[i], v);
+    else if (auto v = opt("--val-samples=")) valSamples = g::cli::count(argv[i], v);
+    else if (auto v = opt("--val-steps=")) valSteps = g::cli::count(argv[i], v);
+    else if (auto v = opt("--val-crop=")) valCrop = g::cli::count(argv[i], v);
     else if (!strcmp(argv[i], "--tf32")) g::TF32 = true;
     else if (rec.arg(argv[i])) {}
     else { fprintf(stderr, "%s: unknown argument %s\n", PROG, argv[i]); return 1; }

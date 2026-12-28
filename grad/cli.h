@@ -33,6 +33,15 @@ inline int count(const char* a, const char* v) {
   if (*end || errno == ERANGE || x < 0 || x > INT_MAX) refuse(a, "not a count");
   return (int)x;
 }
+// a 32-bit seed: count() stops at INT_MAX, and --seed=4294967295 is a seed a run may be resumed with
+inline unsigned u32(const char* a, const char* v) {
+  if (!*v || std::isspace((unsigned char)*v) || *v == '-') refuse(a, "not a seed");
+  char* end = nullptr;
+  errno = 0;
+  const unsigned long x = strtoul(v, &end, 10);
+  if (*end || errno == ERANGE || x > UINT_MAX) refuse(a, "not a seed");
+  return (unsigned)x;
+}
 inline const char* path(const char* a, const char* v) { if (!*v) refuse(a, "names no file"); return v; }
 [[noreturn]] inline void unknown(const char* a) { fprintf(stderr, "unknown flag %s\n", a); exit(2); }
 
